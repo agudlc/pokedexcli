@@ -1,6 +1,11 @@
 package main
 
-import "strings"
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
 
 func cleanInput(text string) []string {
 	// return strings.Fields(strings.ToLower(text))
@@ -21,4 +26,32 @@ func cleanInput(text string) []string {
 	}
 
 	return words
+}
+
+func startRpl(cfg *config) error {
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("Pokedex > ")
+		if !scanner.Scan() {
+			break
+		}
+		words := cleanInput(scanner.Text())
+		if len(words) == 0 {
+			continue
+		}
+		command := words[0]
+		storedCommand, exists := cfg.supportedCommands[command]
+		if exists {
+			err := storedCommand.callback(cfg, words[1:])
+			if err != nil {
+				fmt.Print(fmt.Errorf("Error executing the command: %w\n", err))
+			}
+		} else {
+			fmt.Println("Unknown command")
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	return nil
 }
